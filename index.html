@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screening Kesehatan Mental - DASS-42 Kelas 12</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .option-card:hover { border-color: #6366f1; background-color: #f5f3ff; }
+        .selected-option { border-color: #6366f1; background-color: #e0e7ff; box-shadow: 0 0 0 2px #6366f1; }
+        .progress-bar { transition: width 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+    <div id="app" class="max-w-3xl mx-auto px-4 py-8">
+        <!-- Main Layout -->
+        <header class="text-center mb-8" id="header-section">
+            <h1 class="text-3xl font-bold text-indigo-700">MentalHealth Tracker</h1>
+            <p class="text-slate-500">Screening DASS-42 Khusus Siswa Kelas 12</p>
+        </header>
+
+        <!-- Step 1: Welcome & Instruction -->
+        <div id="welcome-screen" class="bg-white rounded-2xl shadow-xl p-8 border border-slate-100">
+            <h2 class="text-2xl font-bold mb-4">Halo, Pejuang Kelas 12! 👋</h2>
+            <p class="mb-4 text-slate-600 leading-relaxed">
+                Menjelang ujian akhir, UTBK, dan kelulusan, wajar jika kamu merasa tertekan. Tes ini membantu kamu memahami kondisi emosionalmu dalam seminggu terakhir.
+            </p>
+            <div class="bg-indigo-50 p-4 rounded-lg mb-6 border-l-4 border-indigo-500">
+                <p class="text-sm text-indigo-800">
+                    <strong>Catatan:</strong> Hasil ini adalah <em>screening</em> awal dan bukan diagnosa klinis. Jika kamu merasa sangat tertekan, segera hubungi Guru BK atau tenaga profesional.
+                </p>
+            </div>
+            <h3 class="font-semibold mb-2">Petunjuk:</h3>
+            <ul class="list-disc ml-5 text-slate-600 text-sm space-y-1 mb-6">
+                <li>Baca setiap pernyataan dan pilih jawaban yang paling sesuai dengan kondisimu <strong>satu minggu terakhir</strong>.</li>
+                <li>Tidak ada jawaban benar atau salah.</li>
+                <li>Waktu pengerjaan sekitar 5-10 menit.</li>
+            </ul>
+            <button onclick="startQuiz()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl transition duration-300 shadow-lg">
+                Mulai Screening Sekarang
+            </button>
+        </div>
+
+        <!-- Step 2: Quiz Question Area -->
+        <div id="quiz-screen" class="hidden">
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span id="progress-text" class="text-sm font-medium text-slate-500 text-indigo-600">Pertanyaan 1 dari 42</span>
+                    <span id="percentage-text" class="text-xs font-bold text-indigo-500">2%</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2">
+                    <div id="progress-fill" class="bg-indigo-600 h-2 rounded-full progress-bar" style="width: 2.3%"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl p-8 border border-slate-100 min-h-[400px] flex flex-col">
+                <div id="question-container" class="flex-grow">
+                    <p id="question-text" class="text-xl font-medium mb-8 leading-snug">Memuat pertanyaan...</p>
+                    
+                    <div class="space-y-3">
+                        <button onclick="selectOption(0)" class="option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-400 transition-all flex items-center group">
+                            <span class="w-8 h-8 flex items-center justify-center rounded-full border border-slate-300 mr-3 group-hover:bg-indigo-100 group-hover:text-indigo-600 transition">0</span>
+                            <span>Tidak pernah atau tidak sama sekali</span>
+                        </button>
+                        <button onclick="selectOption(1)" class="option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-400 transition-all flex items-center group">
+                            <span class="w-8 h-8 flex items-center justify-center rounded-full border border-slate-300 mr-3 group-hover:bg-indigo-100 group-hover:text-indigo-600 transition">1</span>
+                            <span>Kadang-kadang atau tingkat tertentu</span>
+                        </button>
+                        <button onclick="selectOption(2)" class="option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-400 transition-all flex items-center group">
+                            <span class="w-8 h-8 flex items-center justify-center rounded-full border border-slate-300 mr-3 group-hover:bg-indigo-100 group-hover:text-indigo-600 transition">2</span>
+                            <span>Sering atau tingkat yang cukup parah</span>
+                        </button>
+                        <button onclick="selectOption(3)" class="option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-400 transition-all flex items-center group">
+                            <span class="w-8 h-8 flex items-center justify-center rounded-full border border-slate-300 mr-3 group-hover:bg-indigo-100 group-hover:text-indigo-600 transition">3</span>
+                            <span>Hampir setiap saat atau sangat parah</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mt-8 pt-6 border-t border-slate-100 flex justify-between items-center">
+                    <button id="prev-btn" onclick="prevQuestion()" class="text-slate-400 hover:text-indigo-600 font-medium px-4 py-2 disabled:opacity-0">
+                        &larr; Sebelumnya
+                    </button>
+                    <span class="text-xs text-slate-400 uppercase tracking-widest font-bold">DASS-42 Scale</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Result Area -->
+        <div id="result-screen" class="hidden">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100">
+                <div class="bg-indigo-600 p-8 text-white text-center">
+                    <h2 class="text-3xl font-bold mb-2">Hasil Screening Kamu</h2>
+                    <p class="opacity-90">Berdasarkan jawabanmu, berikut ringkasan kondisi emosionalmu.</p>
+                </div>
+                
+                <div class="p-8">
+                    <!-- Results Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <!-- Stress -->
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                            <h4 class="text-slate-500 font-semibold mb-2">Stres</h4>
+                            <div id="stress-level" class="text-lg font-bold py-1 px-3 rounded-full inline-block mb-2">Normal</div>
+                            <p id="stress-score" class="text-sm text-slate-500">Skor: 0</p>
+                        </div>
+                        <!-- Anxiety -->
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                            <h4 class="text-slate-500 font-semibold mb-2">Kecemasan</h4>
+                            <div id="anxiety-level" class="text-lg font-bold py-1 px-3 rounded-full inline-block mb-2">Normal</div>
+                            <p id="anxiety-score" class="text-sm text-slate-500">Skor: 0</p>
+                        </div>
+                        <!-- Depression -->
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                            <h4 class="text-slate-500 font-semibold mb-2">Depresi</h4>
+                            <div id="depression-level" class="text-lg font-bold py-1 px-3 rounded-full inline-block mb-2">Normal</div>
+                            <p id="depression-score" class="text-sm text-slate-500">Skor: 0</p>
+                        </div>
+                    </div>
+
+                    <div id="interpretation-box" class="mb-8 p-6 rounded-xl bg-amber-50 border border-amber-200">
+                        <h4 class="font-bold text-amber-800 mb-2">Apa arti hasil ini?</h4>
+                        <p id="interpretation-text" class="text-amber-900 text-sm leading-relaxed italic">
+                            Memuat analisis...
+                        </p>
+                    </div>
+
+                    <div class="space-y-6">
+                        <h4 class="font-bold text-xl border-b pb-2">Tips untuk Siswa Kelas 12:</h4>
+                        <div id="tips-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Tips will be injected here -->
+                        </div>
+                    </div>
+
+                    <div class="mt-10 flex flex-col gap-3">
+                        <button onclick="location.reload()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl transition">
+                            Ulangi Tes
+                        </button>
+                        <p class="text-[10px] text-center text-slate-400">DASS-42 adalah instrumen Lovibond & Lovibond (1995).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DASS-42 Indonesian Version Questions
+        const questions = [
+            { text: "Saya merasa sulit untuk tenang.", category: "stress" },
+            { text: "Saya menyadari mulut saya terasa kering.", category: "anxiety" },
+            { text: "Saya seolah-olah tidak dapat merasakan perasaan positif sama sekali.", category: "depression" },
+            { text: "Saya mengalami kesulitan bernapas (misalnya: bernapas cepat, kesulitan bernapas tanpa alasan yang jelas).", category: "anxiety" },
+            { text: "Saya merasa sulit untuk memulai suatu kegiatan.", category: "depression" },
+            { text: "Saya cenderung bereaksi berlebihan terhadap suatu situasi.", category: "stress" },
+            { text: "Saya merasa gemetar (misalnya: pada tangan).", category: "anxiety" },
+            { text: "Saya merasa sulit untuk bersantai.", category: "stress" },
+            { text: "Saya merasa khawatir dengan situasi di mana saya mungkin menjadi panik dan mempermalukan diri sendiri.", category: "anxiety" },
+            { text: "Saya merasa tidak ada hal baik yang dapat diharapkan di masa depan.", category: "depression" },
+            { text: "Saya merasa mudah marah.", category: "stress" },
+            { text: "Saya merasa telah menggunakan banyak energi untuk merasa cemas.", category: "stress" },
+            { text: "Saya merasa sedih dan tertekan.", category: "depression" },
+            { text: "Saya tidak sabar ketika ada gangguan dalam apa yang sedang saya lakukan.", category: "stress" },
+            { text: "Saya merasa lemas (seperti mau pingsan).", category: "anxiety" },
+            { text: "Saya merasa kehilangan minat pada segala hal.", category: "depression" },
+            { text: "Saya merasa saya tidak berharga sebagai seorang manusia.", category: "depression" },
+            { text: "Saya merasa mudah tersinggung.", category: "stress" },
+            { text: "Saya berkeringat secara berlebihan (misalnya: tangan berkeringat) padahal suhu udara tidak panas.", category: "anxiety" },
+            { text: "Saya merasa takut tanpa alasan yang jelas.", category: "anxiety" },
+            { text: "Saya merasa bahwa hidup ini tidak berarti.", category: "depression" },
+            { text: "Saya merasa sulit untuk beristirahat.", category: "stress" },
+            { text: "Saya mengalami kesulitan dalam menelan.", category: "anxiety" },
+            { text: "Saya tidak dapat merasakan kenikmatan dari hal-hal yang saya lakukan.", category: "depression" },
+            { text: "Saya menyadari kegiatan jantung saya padahal saya tidak sedang melakukan aktivitas fisik (misalnya: jantung berdebar).", category: "anxiety" },
+            { text: "Saya merasa putus asa dan sedih.", category: "depression" },
+            { text: "Saya merasa sangat mudah marah.", category: "stress" },
+            { text: "Saya merasa sangat dekat dengan kepanikan.", category: "anxiety" },
+            { text: "Saya merasa sulit untuk tenang kembali setelah sesuatu membuat saya kesal.", category: "stress" },
+            { text: "Saya merasa takut bahwa saya akan terhambat oleh tugas-tugas sepele yang tidak biasa saya lakukan.", category: "anxiety" },
+            { text: "Saya tidak merasa antusias terhadap apapun.", category: "depression" },
+            { text: "Saya merasa sulit untuk mentoleransi gangguan terhadap apa yang sedang saya lakukan.", category: "stress" },
+            { text: "Saya berada pada keadaan tegang.", category: "stress" },
+            { text: "Saya merasa tidak berharga.", category: "depression" },
+            { text: "Saya tidak dapat memaklumi hal apapun yang menghalangi saya untuk menyelesaikan apa yang sedang saya lakukan.", category: "stress" },
+            { text: "Saya merasa sangat ketakutan.", category: "anxiety" },
+            { text: "Saya melihat tidak ada masa depan yang cerah.", category: "depression" },
+            { text: "Saya merasa hidup tidak bermanfaat.", category: "depression" },
+            { text: "Saya merasa mudah gelisah.", category: "stress" },
+            { text: "Saya merasa khawatir tentang situasi di mana saya mungkin menjadi panik.", category: "anxiety" },
+            { text: "Saya merasa gemetar.", category: "anxiety" },
+            { text: "Saya merasa sulit untuk meningkatkan inisiatif dalam melakukan sesuatu.", category: "depression" }
+        ];
+
+        let currentQuestion = 0;
+        let scores = Array(questions.length).fill(null);
+
+        function startQuiz() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question-text').innerText = q.text;
+            document.getElementById('progress-text').innerText = `Pertanyaan ${currentQuestion + 1} dari ${questions.length}`;
+            
+            const percent = Math.round(((currentQuestion + 1) / questions.length) * 100);
+            document.getElementById('percentage-text').innerText = `${percent}%`;
+            document.getElementById('progress-fill').style.width = `${percent}%`;
+            
+            document.getElementById('prev-btn').disabled = currentQuestion === 0;
+
+            // Reset selection styling
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach((btn, idx) => {
+                if (scores[currentQuestion] === idx) {
+                    btn.classList.add('selected-option');
+                } else {
+                    btn.classList.remove('selected-option');
+                }
+            });
+        }
+
+        function selectOption(val) {
+            scores[currentQuestion] = val;
+            
+            // Visual feedback
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach((btn, idx) => {
+                if (idx === val) btn.classList.add('selected-option');
+                else btn.classList.remove('selected-option');
+            });
+
+            // Auto next after small delay
+            setTimeout(() => {
+                if (currentQuestion < questions.length - 1) {
+                    currentQuestion++;
+                    showQuestion();
+                } else {
+                    showResults();
+                }
+            }, 300);
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('header-section').classList.add('hidden');
+
+            const totalScores = {
+                depression: 0,
+                anxiety: 0,
+                stress: 0
+            };
+
+            questions.forEach((q, idx) => {
+                totalScores[q.category] += scores[idx];
+            });
+
+            const categories = [
+                { id: 'depression', label: 'Depresi', score: totalScores.depression, levels: [9, 13, 20, 27] },
+                { id: 'anxiety', label: 'Kecemasan', score: totalScores.anxiety, levels: [7, 9, 14, 19] },
+                { id: 'stress', label: 'Stres', score: totalScores.stress, levels: [14, 18, 25, 33] }
+            ];
+
+            let highestSeverity = 0; // 0 normal, 1 mild, etc.
+
+            categories.forEach(cat => {
+                let severity = "Normal";
+                let colorClass = "bg-green-100 text-green-700";
+                let levelVal = 0;
+
+                if (cat.score > cat.levels[3]) {
+                    severity = "Sangat Berat";
+                    colorClass = "bg-purple-600 text-white";
+                    levelVal = 4;
+                } else if (cat.score > cat.levels[2]) {
+                    severity = "Berat";
+                    colorClass = "bg-red-500 text-white";
+                    levelVal = 3;
+                } else if (cat.score > cat.levels[1]) {
+                    severity = "Sedang";
+                    colorClass = "bg-orange-400 text-white";
+                    levelVal = 2;
+                } else if (cat.score > cat.levels[0]) {
+                    severity = "Ringan";
+                    colorClass = "bg-yellow-200 text-yellow-800";
+                    levelVal = 1;
+                }
+
+                if (levelVal > highestSeverity) highestSeverity = levelVal;
+
+                const levelEl = document.getElementById(`${cat.id}-level`);
+                levelEl.innerText = severity;
+                levelEl.className = `text-lg font-bold py-1 px-3 rounded-full inline-block mb-2 ${colorClass}`;
+                document.getElementById(`${cat.id}-score`).innerText = `Skor: ${cat.score}`;
+            });
+
+            // Set Analysis & Interpretation
+            const interpText = document.getElementById('interpretation-text');
+            if (highestSeverity === 0) {
+                interpText.innerText = "Kondisi emosionalmu berada dalam rentang normal. Kamu memiliki mekanisme koping yang baik dalam menghadapi tekanan kelas 12. Pertahankan pola hidup sehat!";
+            } else if (highestSeverity <= 2) {
+                interpText.innerText = "Kamu menunjukkan tingkat tekanan ringan hingga sedang. Ini cukup umum bagi siswa kelas 12, namun jangan diabaikan. Cobalah untuk mengatur waktu belajar dan istirahat lebih seimbang.";
+            } else {
+                interpText.innerText = "Hasil menunjukkan tingkat tekanan yang tinggi. Kami sangat menyarankan kamu untuk berbicara dengan orang dewasa yang kamu percaya (Orang tua atau Guru BK) untuk membantu meringankan bebanmu.";
+            }
+
+            // Injek Tips
+            const tips = [
+                { icon: "📅", title: "Atur Skala Prioritas", desc: "Fokus pada satu tugas UTBK/Ujian pada satu waktu agar tidak kewalahan." },
+                { icon: "😴", title: "Tidur 7-8 Jam", desc: "Kurang tidur akan memperburuk kecemasan dan menurunkan fokus belajarmu." },
+                { icon: "🧘", title: "Teknik Deep Breathing", desc: "Jika merasa panik saat ujian, tarik napas dalam 4 detik, tahan 4 detik, buang 4 detik." },
+                { icon: "📵", title: "Kurangi Social Media", desc: "Berhenti membandingkan progres belajarmu dengan 'ambis' orang lain di sosmed." },
+                { icon: "🚶", title: "Bergerak Aktif", desc: "Jalan santai 15 menit bisa melepaskan hormon endorfin yang mengurangi stres." },
+                { icon: "🗣️", title: "Bercerita", desc: "Jangan pendam masalahmu sendiri. Teman sebaya biasanya merasakan hal yang sama." }
+            ];
+
+            const tipsContainer = document.getElementById('tips-container');
+            tipsContainer.innerHTML = '';
+            tips.forEach(tip => {
+                tipsContainer.innerHTML += `
+                    <div class="flex items-start p-4 bg-white border border-slate-100 rounded-xl shadow-sm hover:shadow-md transition">
+                        <span class="text-2xl mr-3">${tip.icon}</span>
+                        <div>
+                            <h5 class="font-bold text-sm">${tip.title}</h5>
+                            <p class="text-xs text-slate-500">${tip.desc}</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
